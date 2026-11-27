@@ -33,13 +33,15 @@ export function Headline({
 }: {
   as?: "h1" | "h2";
   line1: string;
-  line2: string;
+  line2: React.ReactNode;
   id?: string;
   className?: string;
-  /** "md" for headings that sit in a narrow column beside other content. */
-  size?: "lg" | "md";
+  /** "md" for headings that sit in a narrow column beside other content;
+      "fit" leaves the size to the caller (e.g. sized to fill its column). */
+  size?: "lg" | "md" | "fit";
 }) {
-  const sizeCls = size === "md" ? "text-[clamp(2.3rem,4.2vw,3.75rem)]" : "text-[clamp(2.5rem,6vw,5rem)]";
+  const sizeCls =
+    size === "fit" ? "" : size === "md" ? "text-[clamp(2.3rem,4.2vw,3.75rem)]" : "text-[clamp(2.5rem,6vw,5rem)]";
   return (
     <Tag id={id} className={`headline ${sizeCls} ${className}`}>
       {line1}
@@ -106,34 +108,58 @@ export function FloatingBars({ className = "", rotate = 0 }: { className?: strin
 
 export function Discover() {
   return (
-    <section id="discover" aria-labelledby="discover-heading" className="relative isolate overflow-hidden pt-12 sm:pt-14">
+    <section id="discover" aria-labelledby="discover-heading" className="relative isolate overflow-hidden pt-10">
       <Container>
-        <div className="flex items-start justify-between gap-6">
-          <Kicker>Intro</Kicker>
-          <p className="label-mono hidden text-char/50 sm:block">Fig. 01 &mdash; What Sage does</p>
-        </div>
-
-        {/* One giant statement as the section opener, logo bars standing beside it. */}
-        {/* One giant statement as the section opener (two lines on desktop),
-            logo bars standing beside the short second line. */}
-        <div className="relative mt-5">
-          <h2 id="discover-heading" className="headline text-[clamp(3rem,7vw,6.25rem)] leading-[0.9]">
-            Discover a world of
-            <br />
-            <em>options.</em>
-          </h2>
-          <FloatingBars className="bottom-0 right-0 hidden h-32 w-20 md:block lg:right-10" />
+        {/* Poster block that fills the frame: both lines are sized (in container
+            units) to run the full width of their column. The column is as wide
+            as the frame allows, capped by the screen height (110vh) so the whole
+            section still fits one screen on short laptops. Small logo bars sit
+            in the corner, with the figure label turned 90 degrees beside them. */}
+        {/* Note: the Kicker stays outside any @container, because containers
+            scope CSS counters and would break the section numbering. */}
+        <div className="grid grid-cols-1 gap-x-8 md:grid-cols-[minmax(0,min(calc(100%_-_150px),110vh))_minmax(0,1fr)_auto]">
+          <div className="min-w-0">
+            <Kicker>Intro</Kicker>
+            <div className="@container mt-3">
+              <h2 id="discover-heading" className="headline whitespace-nowrap">
+                <span className="sr-only">Discover a world of options.</span>
+                <span aria-hidden="true" className="block">
+                  <span className="block text-[length:11.5cqi] leading-[0.9] tracking-[-0.055em]">
+                    <span className="dot-hit inline-block">Discover</span> a world of
+                  </span>
+                  {/* "options." runs the same width as the line above, so its i
+                    reaches up to touch it. The i's dot is the logo's brass dot,
+                    which bounces up and knocks "Discover". */}
+                  <em className="block text-[length:26.7cqi] leading-[0.86] tracking-[-0.055em]">
+                    opt
+                    <span className="brand-i">
+                      <span className="brand-i-stem" />
+                      <span className="brand-i-dot" />
+                    </span>
+                    ons.
+                  </em>
+                </span>
+              </h2>
+            </div>
+          </div>
+          {/* Small logo bars tucked into the bottom-right corner of the block. */}
+          <div className="relative hidden aspect-[60/94] h-[clamp(5rem,7.2vw,6.5rem)] self-end justify-self-end md:block">
+            <FloatingBars className="inset-0 h-full w-full" />
+          </div>
+          <p className="label-mono vertical-label hidden self-start whitespace-nowrap text-char/50 md:block">
+            Fig. 01 &mdash; What Sage does
+          </p>
         </div>
 
         {/* Spec strip: two lettered columns between hard rules. */}
-        <div className="mt-8 grid border-y-[1.5px] border-forest md:mt-10 md:grid-cols-2">
-          <div className="py-6 md:border-r-[1.5px] md:border-forest md:pr-10">
+        <div className="mt-6 grid border-y-[1.5px] border-forest md:mt-8 md:grid-cols-2">
+          <div className="py-4 md:border-r-[1.5px] md:border-forest md:pr-10">
             <p className="label-mono text-brass">A &mdash; What we do</p>
-            <p className="mt-3 max-w-[24ch] text-2xl font-semibold leading-snug tracking-tight text-forest sm:text-3xl">
+            <p className="mt-3 max-w-[24ch] text-2xl font-semibold leading-snug tracking-tight text-forest sm:text-[1.75rem]">
               Sage helps people work out their <span className="text-mid">next step in education.</span>
             </p>
           </div>
-          <div className="border-t-[1.5px] border-forest py-6 md:border-t-0 md:pl-10">
+          <div className="border-t-[1.5px] border-forest py-4 md:border-t-0 md:pl-10">
             <p className="label-mono text-brass">B &mdash; The first step</p>
             <p className="mt-3 max-w-[30ch] text-lg text-char/80">
               The first call is <strong className="font-semibold text-forest">free</strong> and takes about{" "}
@@ -147,19 +173,19 @@ export function Discover() {
       </Container>
 
       {/* Giant city marquee, alternating solid and outlined type. */}
-      <div className="mt-10 border-t-[1.5px] border-forest bg-forest py-2.5 text-cream">
+      <div className="mt-6 border-t-[1.5px] border-forest bg-forest py-2.5 text-cream">
         <Container className="flex items-center justify-between">
           <p className="label-mono text-cream/70">Courses with partner providers in</p>
           <p className="label-mono hidden text-cream/50 sm:block">{cities.length} cities</p>
         </Container>
       </div>
-      <div className="marquee overflow-hidden border-b-[1.5px] border-forest py-5">
+      <div className="marquee overflow-hidden border-b-[1.5px] border-forest py-4">
         <ul className="marquee-track flex w-max items-center gap-10 pr-10">
           {[...cities, ...cities].map((c, i) => (
             <li
               key={`${c}-${i}`}
               aria-hidden={i >= cities.length ? true : undefined}
-              className="flex items-center gap-10 whitespace-nowrap text-[clamp(2.25rem,4.5vw,4rem)] font-bold uppercase leading-none tracking-[-0.04em]"
+              className="flex items-center gap-10 whitespace-nowrap text-[clamp(2.25rem,4.2vw,3.5rem)] font-bold uppercase leading-none tracking-[-0.04em]"
             >
               <span className={i % 2 ? "text-outline" : "text-forest"}>{c}</span>
               <span aria-hidden="true" className="relative inline-block h-6 w-6 text-brass">
@@ -183,10 +209,16 @@ export function Split() {
       <Container className="grid items-center gap-14 lg:grid-cols-2">
         <div>
           <Kicker>Honest guidance</Kicker>
-          <Headline id="split-heading" line1="Clear options for" line2="every starting point." size="md" className="mt-3" />
+          <Headline
+            id="split-heading"
+            line1="Clear options for"
+            line2="every starting point."
+            size="md"
+            className="mt-3"
+          />
           <p className="mt-6 max-w-[46ch] text-lg text-char/75">
-            College leavers, career changers, people new to the UK, and the parents and carers supporting them.
-            Tell us where you are, and we&rsquo;ll show you the routes that fit.
+            College leavers, career changers, people new to the UK, and the parents and carers supporting them. Tell us
+            where you are, and we&rsquo;ll show you the routes that fit.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-4">
             <Link href={bookHref} className="btn btn-deep">
@@ -216,7 +248,9 @@ export function Split() {
             <p className="flex-1 truncate text-sm text-char/80">
               &ldquo;I&rsquo;m 34 and never did A-levels. Is it too late?&rdquo;
             </p>
-            <span className="shrink-0 rounded-sm bg-forest px-4 py-2 text-sm font-semibold text-white">It&rsquo;s not.</span>
+            <span className="shrink-0 rounded-sm bg-forest px-4 py-2 text-sm font-semibold text-white">
+              It&rsquo;s not.
+            </span>
           </div>
           <figcaption className="label-mono mt-3 flex justify-between text-char/70">
             <span>Fig. 02 / The first call</span>
@@ -245,7 +279,10 @@ export function Steps({ showLink = true }: { showLink?: boolean }) {
           </div>
           {showLink && (
             <Link href="/how-it-works" className="btn btn-pill-outline self-start md:self-auto">
-              See how it works <span aria-hidden="true" className="arrow">→</span>
+              See how it works{" "}
+              <span aria-hidden="true" className="arrow">
+                →
+              </span>
             </Link>
           )}
         </div>
@@ -296,17 +333,16 @@ const routeIcons: Record<string, React.ReactNode> = {
 
 export function Routes() {
   return (
-    <section aria-labelledby="routes-heading" className="py-16 sm:py-20">
+    <section aria-labelledby="routes-heading" className="py-12">
       <Container>
-        <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-          <div>
-            <Kicker>Courses</Kicker>
-            <Headline id="routes-heading" line1="Four levels" line2="of study." className="mt-3" />
-          </div>
-          <p className="max-w-[38ch] text-char/65">
-            Entry without formal qualifications may be available on selected courses.
-          </p>
-        </div>
+        <Kicker>Courses</Kicker>
+        {/* One line: the lead words in the lighter green and a step larger. */}
+        <h2 id="routes-heading" className="headline mt-3 text-[clamp(2.6rem,6.4vw,5.5rem)] md:whitespace-nowrap">
+          <span className="text-mid">Four levels</span> <span className="text-[0.84em]">of study.</span>
+        </h2>
+        <p className="mt-4 max-w-[60ch] text-char/65">
+          Entry without formal qualifications may be available on selected courses.
+        </p>
         <ul className="mt-10 grid gap-5 sm:grid-cols-2 md:mt-12 lg:grid-cols-4">
           {routes.map((r, i) => (
             <li key={r.id} className="card card-hover group relative flex flex-col overflow-hidden p-6">
@@ -343,7 +379,11 @@ export function Routes() {
 
 export function CitiesGrid() {
   return (
-    <section id="cities" aria-labelledby="cities-heading" className="relative isolate scroll-mt-24 overflow-hidden bg-mist py-20 sm:py-28">
+    <section
+      id="cities"
+      aria-labelledby="cities-heading"
+      className="relative isolate scroll-mt-24 overflow-hidden bg-mist py-20 sm:py-28"
+    >
       <div className="glow right-[-8%] top-10 h-[340px] w-[340px] bg-white" />
       <Container>
         <div className="text-center">
@@ -355,7 +395,10 @@ export function CitiesGrid() {
         </div>
         <ul className="mx-auto mt-12 flex max-w-4xl flex-wrap justify-center gap-3">
           {cities.map((c) => (
-            <li key={c} className="glass lift flex cursor-default items-center gap-2.5 rounded-sm px-5 py-3 text-lg font-semibold tracking-tight text-forest">
+            <li
+              key={c}
+              className="glass lift flex cursor-default items-center gap-2.5 rounded-sm px-5 py-3 text-lg font-semibold tracking-tight text-forest"
+            >
               <IconPin className="h-5 w-5 text-brass" />
               {c}
             </li>
@@ -432,7 +475,10 @@ export function ClosingCTA() {
         <div className="mt-10 flex flex-col gap-6 border-t-[1.5px] border-cream/25 pt-8 sm:flex-row sm:items-end sm:justify-between">
           <div className="flex flex-wrap items-center gap-5">
             <Link href={bookHref} className="btn btn-brass border-cream px-8">
-              Book a free call <span aria-hidden="true" className="arrow">→</span>
+              Book a free call{" "}
+              <span aria-hidden="true" className="arrow">
+                →
+              </span>
             </Link>
             <p className="text-sm text-cream/70">
               Or call{" "}
@@ -447,4 +493,3 @@ export function ClosingCTA() {
     </section>
   );
 }
-

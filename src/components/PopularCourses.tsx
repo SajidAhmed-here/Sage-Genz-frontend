@@ -43,8 +43,20 @@ export function PopularCourses() {
       {/* One screen tall: intro and the big button on the left, two tiles on the right. */}
       <Container className="grid gap-10 lg:grid-cols-12 lg:items-center lg:gap-12">
         <div className="lg:col-span-4">
-          <Kicker>Popular courses</Kicker>
-          <Headline id="popular-heading" line1="Where most" line2="people start." size="md" className="mt-3" />
+          <Kicker>Most asked about</Kicker>
+          <Headline
+            id="popular-heading"
+            line1="Our most"
+            line2={
+              <>
+                popular
+                <br />
+                courses.
+              </>
+            }
+            size="md"
+            className="mt-3"
+          />
           <p className="mt-5 max-w-[38ch] text-char/65">
             Healthcare and business are the courses people ask us about most. Here are a few of them.
           </p>

@@ -200,10 +200,15 @@ export function HeroSlider() {
                     small text sits on a solid card (right) so it stays readable
                     on any photo. The card is in the same place on every slide. */}
                 <div className="mx-auto grid h-full w-full max-w-[1200px] content-center gap-6 px-6 pb-24 sm:px-12 lg:grid-cols-12 lg:items-center lg:gap-10 lg:pb-16">
-                  <Heading className="text-[clamp(3rem,8vw,7.25rem)] font-semibold leading-[0.95] tracking-[-0.045em] [text-shadow:0_2px_30px_rgba(0,0,0,0.45)] lg:col-span-7">
-                    <span className="hero-word-a block text-brass">{s.a}</span>
-                    <span className="hero-word-b block text-white">{s.b}</span>
-                  </Heading>
+                  {/* The headline fills its half of the frame: sized in container
+                      units so the longest line on any slide ("Your next") runs
+                      the full column width. Same size on every slide. */}
+                  <div className="@container lg:col-span-7">
+                    <Heading className="whitespace-nowrap text-[length:min(22.6cqi,9.5rem)] font-semibold leading-[0.92] [text-shadow:0_2px_30px_rgba(0,0,0,0.45)]">
+                      <span className="hero-word-a block tracking-[-0.045em] text-brass">{s.a}</span>
+                      <span className="hero-word-b block tracking-[-0.045em] text-white">{s.b}</span>
+                    </Heading>
+                  </div>
 
                   <div className="hero-panel lg:col-span-5 lg:col-start-8">
                     <div className="rounded-sm border-2 border-forest bg-cream p-5 text-char shadow-[8px_8px_0_var(--brass)] sm:p-8">

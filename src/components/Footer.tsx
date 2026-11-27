@@ -11,12 +11,18 @@ export function Footer() {
     <footer className="mt-auto bg-deep text-white">
       <div className="mx-auto max-w-[1200px] px-5 pt-16 pb-8 sm:px-8">
         <div className="grid gap-12 pb-12 md:grid-cols-2 lg:grid-cols-12">
+          {/* One block, one width: the logo sets it, and the text (justified)
+              and the button run exactly edge to edge with it. */}
           <div className="lg:col-span-3">
-            <Logo variant="light" size="md" />
-            <p className="mt-6 max-w-[34ch] text-white/75">{site.oneLiner}</p>
-            <Link href={bookHref} className="btn btn-brass mt-6">
-              Book a free call
-            </Link>
+            <div className="w-fit">
+              <Logo variant="light" size="lg" />
+              <p className="mt-6 w-0 min-w-full hyphens-auto text-justify text-[15px] leading-relaxed text-white/75">
+                {site.oneLiner}
+              </p>
+              <Link href={bookHref} className="btn btn-brass mt-6 w-full">
+                Book a free call
+              </Link>
+            </div>
           </div>
 
           <div className="lg:col-span-2">

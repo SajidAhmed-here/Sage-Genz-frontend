@@ -5,7 +5,7 @@ type LogoProps = {
   className?: string;
   showWordmark?: boolean;
   /** Compact size for the sticky header */
-  size?: "sm" | "md";
+  size?: "sm" | "md" | "lg";
 };
 
 /*
@@ -92,7 +92,7 @@ export function Logo({
   }
 
   /* Full lockup: header (sm) and footer (md) differ only in height. */
-  const h = size === "sm" ? 60 : 64;
+  const h = size === "sm" ? 60 : size === "lg" ? 88 : 64;
   return (
     <svg
       viewBox={FULL_VIEWBOX}

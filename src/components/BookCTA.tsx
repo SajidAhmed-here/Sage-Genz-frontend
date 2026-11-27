@@ -117,7 +117,19 @@ export function BookCTA() {
       <Container className="grid gap-10 lg:grid-cols-12 lg:items-center lg:gap-14">
         <div className="lg:col-span-5">
           <Kicker>Get started</Kicker>
-          <Headline id="book-heading" line1="Book your free" line2="15-minute call." size="md" className="mt-3" />
+          {/* Sized in container units so the longer line runs the full column
+              width, flush with the "Prefer to talk now?" box below. The
+              container wraps only the heading: containers scope CSS counters,
+              and the Kicker's number must keep counting. */}
+          <div className="@container mt-3">
+            <Headline
+              id="book-heading"
+              line1="Book your free"
+              line2="15-minute call."
+              size="fit"
+              className="whitespace-nowrap text-[length:14.5cqi]"
+            />
+          </div>
           <p className="mt-4 text-char/75">
             Tell us a little about where you are now. We&rsquo;ll call you back to talk it through, then send you a
             shortlist of routes that fit.
@@ -135,7 +147,10 @@ export function BookCTA() {
 
           <div className="mt-6 rounded-md border-[1.5px] border-forest bg-white p-5">
             <p className="font-semibold text-forest">Prefer to talk now?</p>
-            <a href={site.phoneHref} className="mt-2 flex items-center gap-3 text-xl font-semibold text-deep hover:text-forest">
+            <a
+              href={site.phoneHref}
+              className="mt-2 flex items-center gap-3 text-xl font-semibold text-deep hover:text-forest"
+            >
               <IconPhone className="h-5 w-5 text-brass" />
               {site.phone}
             </a>
@@ -148,7 +163,10 @@ export function BookCTA() {
 
         <div className="lg:col-span-7">
           {status === "success" ? (
-            <div role="status" className="rounded-md border-[1.5px] border-forest bg-white p-8 shadow-[8px_8px_0_var(--forest)] sm:p-12">
+            <div
+              role="status"
+              className="rounded-md border-[1.5px] border-forest bg-white p-8 shadow-[8px_8px_0_var(--forest)] sm:p-12"
+            >
               <span className="flex h-12 w-12 items-center justify-center rounded-full bg-deep text-white">
                 <IconCheck className="h-6 w-6" />
               </span>

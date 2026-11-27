@@ -427,6 +427,98 @@ main > section + section {
   animation: float-y 7s ease-in-out infinite;
 }
 
+/* Discover: the "i" of "options." is drawn as the logo's bar and brass dot.
+   Geometry matches Poppins Bold's i (em of the line's font size), so it sits
+   exactly where the real letter would. Every few seconds the dot hops up,
+   knocks "Discover" on the line above, and drops back with a small bounce.
+   Both animations share one duration so they stay in step. */
+.brand-i {
+  position: relative;
+  display: inline-block;
+  width: 0.24em;
+  height: 0.558em;
+}
+.brand-i-stem {
+  position: absolute;
+  bottom: 0;
+  left: 0.062em;
+  width: 0.17em;
+  height: 0.558em;
+  background: currentColor;
+}
+.brand-i-dot {
+  position: absolute;
+  bottom: 0.616em;
+  left: 0.046em;
+  width: 0.202em;
+  height: 0.202em;
+  border-radius: 9999px;
+  background: var(--brass);
+  animation: dot-hop 5.2s cubic-bezier(0.3, 0, 0.3, 1) infinite;
+}
+@keyframes dot-hop {
+  0%,
+  58%,
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+  63% {
+    transform: translateY(0.02em) scale(1.18, 0.8);
+  }
+  69% {
+    transform: translateY(-0.11em) scale(0.9, 1.12);
+  }
+  72% {
+    transform: translateY(-0.1em) scale(1.22, 0.72);
+  }
+  80% {
+    transform: translateY(0.01em) scale(1.12, 0.86);
+  }
+  85% {
+    transform: translateY(-0.03em) scale(0.97, 1.04);
+  }
+  90% {
+    transform: translateY(0) scale(1, 1);
+  }
+}
+.dot-hit {
+  transform-origin: 50% 100%;
+  animation: dot-knock 5.2s ease-out infinite;
+}
+@keyframes dot-knock {
+  0%,
+  69.5%,
+  100% {
+    transform: translateY(0) rotate(0);
+  }
+  73% {
+    transform: translateY(-0.12em) rotate(-2deg);
+  }
+  79% {
+    transform: translateY(0.02em) rotate(0.5deg);
+  }
+  84% {
+    transform: translateY(0) rotate(0);
+  }
+}
+
+/* Who we help: arriving from a home-page card (#slug) marks that strip with
+   the brass edge and a short highlight, so you can see where you landed. */
+.profile-row:target .profile-edge {
+  transform: scaleY(1);
+}
+.profile-row:target {
+  animation: target-flash 1.8s ease-out 0.3s backwards;
+}
+@keyframes target-flash {
+  0% {
+    background-color: color-mix(in srgb, var(--brass) 22%, transparent);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
 /* City marquee */
 @keyframes marquee {
   to {
@@ -581,6 +673,9 @@ main > section + section {
     transform: none !important;
   }
   .float,
+  .brand-i-dot,
+  .profile-row:target,
+  .dot-hit,
   .marquee-track {
     animation: none;
   }

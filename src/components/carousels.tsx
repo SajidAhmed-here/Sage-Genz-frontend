@@ -2,9 +2,10 @@
 
 import { useRef, useState } from "react";
 import Image, { type StaticImageData } from "next/image";
+import Link from "next/link";
 import { Container } from "./ui";
 import { Headline, Kicker } from "./sections";
-import { audiences, myths } from "@/lib/site";
+import { myths, profiles } from "@/lib/site";
 
 import imgCollege from "@/assets/photos/people/college-leavers.jpg";
 import imgCareer from "@/assets/photos/people/career-changers.jpg";
@@ -32,27 +33,15 @@ function Arrow({ dir, onClick, label }: { dir: "prev" | "next"; onClick: () => v
 /* Who we help: horizontal photo carousel (scroll-snap)                 */
 /* ------------------------------------------------------------------ */
 
-const people: { who: string; detail: string; quote: string; weSay: string; src: StaticImageData; alt: string; focus: string }[] = [
-  ...audiences.map((a) => {
-    const photo: Record<string, [StaticImageData, string, string]> = {
-      "College leavers": [imgCollege, "Friends laughing together over laptops in a cafe", "50% 40%"],
-      "Career changers": [imgCareer, "A man carrying a box of his things into a new office", "50% 35%"],
-      "New to the UK": [imgLondon, "People walking along a London road beside a red double-decker bus", "50% 50%"],
-      "Parents & carers": [imgFamily, "A mother and daughter hugging and smiling", "45% 35%"],
-    };
-    const [src, alt, focus] = photo[a.who];
-    return { who: a.who, detail: a.detail, quote: a.quote, weSay: a.weSay, src, alt, focus };
-  }),
-  {
-    who: "Returning to education",
-    detail: "30s, 40s and beyond",
-    quote: "Is it too late for me?",
-    weSay: "There's no upper age limit.",
-    src: imgReturning,
-    alt: "An older woman on the phone at her laptop, surrounded by flowers",
-    focus: "40% 40%",
-  },
-];
+/* One photo per profile. Sources are 2000px wide: the cards crop landscape
+   photos to portrait, so the visible slice needs the extra pixels to stay sharp. */
+const photos: Record<(typeof profiles)[number]["slug"], [StaticImageData, string, string]> = {
+  "college-leavers": [imgCollege, "Friends laughing together over laptops in a cafe", "50% 40%"],
+  "career-changers": [imgCareer, "A man carrying a box of his things into a new office", "50% 35%"],
+  "new-to-uk": [imgLondon, "People walking along a London road beside a red double-decker bus", "50% 50%"],
+  "parents-carers": [imgFamily, "A mother and daughter hugging and smiling", "45% 35%"],
+  returning: [imgReturning, "An older woman on the phone at her laptop, surrounded by flowers", "40% 40%"],
+};
 
 export function PeopleCarousel() {
   const track = useRef<HTMLUListElement>(null);
@@ -80,29 +69,55 @@ export function PeopleCarousel() {
 
       <ul
         ref={track}
-        className="mt-12 flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth px-5 pb-4 [scrollbar-width:none] sm:px-8 xl:px-[max(2rem,calc((100vw-1200px)/2+2rem))] [&::-webkit-scrollbar]:hidden"
+        className="mt-12 flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth px-5 pb-4 pr-6 pt-1 [scrollbar-width:none] sm:px-8 xl:px-[max(2rem,calc((100vw-1200px)/2+2rem))] [&::-webkit-scrollbar]:hidden"
         aria-label="People we help"
       >
-        {people.map((p) => (
-          <li key={p.who} className="group relative aspect-[3/4] w-[78vw] max-w-[340px] shrink-0 snap-start overflow-hidden rounded-md border-[1.5px] border-forest">
-            <Image
-              src={p.src}
-              alt={p.alt}
-              fill
-              placeholder="blur"
-              sizes="340px"
-              className="photo-pop object-cover transition-transform duration-700 group-hover:scale-105"
-              style={{ objectPosition: p.focus }}
-            />
-            <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-forest/85 via-forest/20 to-transparent" />
-            <div className="absolute inset-x-0 bottom-0 p-6 text-white">
-              <p className="label-mono text-white/75">{p.detail}</p>
-              <h3 className="mt-1 text-3xl font-bold leading-none tracking-[-0.04em]">{p.who}</h3>
-              <p className="mt-2 font-serif text-[15px] italic text-white/85">&ldquo;{p.quote}&rdquo;</p>
-              <p className="glass mt-4 rounded-sm px-4 py-2 text-sm font-medium text-forest shadow-[4px_4px_0_var(--brass)]">{p.weSay}</p>
-            </div>
-          </li>
-        ))}
+        {profiles.map((p) => {
+          const [src, alt, focus] = photos[p.slug];
+          return (
+            <li key={p.slug} className="w-[78vw] max-w-[340px] shrink-0 snap-start">
+              {/* The whole card opens this person's section on the Who we help page. */}
+              <Link
+                href={`/who-we-help#${p.slug}`}
+                className="group relative block aspect-[3/4] overflow-hidden rounded-md border-[1.5px] border-forest transition-[transform,box-shadow] duration-300 hover:-translate-x-1 hover:-translate-y-1 hover:shadow-[7px_7px_0_var(--brass)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brass"
+              >
+                <Image
+                  src={src}
+                  alt={alt}
+                  fill
+                  placeholder="blur"
+                  quality={85}
+                  /* A 16:9 or 3:2 photo cropped to a 3:4 card renders about 1.8x
+                     wider than the card itself, so ask for that width. */
+                  sizes="(max-width: 640px) 150vw, 640px"
+                  className="photo-pop object-cover transition-transform duration-700 group-hover:scale-105"
+                  style={{ objectPosition: focus }}
+                />
+                <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-forest/85 via-forest/20 to-transparent" />
+                <span
+                  aria-hidden="true"
+                  className="absolute right-4 top-4 inline-flex h-10 w-10 items-center justify-center rounded-sm border-2 border-forest bg-cream text-lg text-forest transition-[background-color,color,transform] duration-300 group-hover:rotate-[-45deg] group-hover:bg-brass"
+                >
+                  →
+                </span>
+                <div className="absolute inset-x-0 bottom-0 p-6 text-white">
+                  <p className="label-mono text-white/75">{p.detail}</p>
+                  <h3 className="mt-1 text-3xl font-bold leading-none tracking-[-0.04em]">{p.who}</h3>
+                  <p className="mt-2 font-serif text-[15px] italic text-white/85">&ldquo;{p.quote}&rdquo;</p>
+                  <p className="glass mt-4 rounded-sm px-4 py-2 text-sm font-medium text-forest shadow-[4px_4px_0_var(--brass)]">
+                    {p.weSay}
+                  </p>
+                  <p className="label-mono mt-4 flex items-center gap-2 text-white/80">
+                    <span className="link-slide">How we help</span>
+                    <span aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-1">
+                      →
+                    </span>
+                  </p>
+                </div>
+              </Link>
+            </li>
+          );
+        })}
       </ul>
     </section>
   );

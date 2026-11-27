@@ -90,6 +90,63 @@ export const audiences = [
   },
 ] as const;
 
+/**
+ * Everyone we help, in full: the four audiences plus people returning to
+ * education. The home carousel links each card to its section on /who-we-help
+ * (`#slug`). Every line here is taken from wording already used on the site.
+ */
+export const profiles = [
+  {
+    ...audiences[0],
+    slug: "college-leavers",
+    helpWith: [
+      "What your options actually are after college.",
+      "Foundation year degrees, HNDs and top-up degrees, side by side.",
+      "Entry requirements, costs and deadlines, explained simply.",
+    ],
+  },
+  {
+    ...audiences[1],
+    slug: "career-changers",
+    helpWith: [
+      "Mature entry, and what providers look for.",
+      "Degrees with a foundation year if you don't have the standard A-levels.",
+      "Courses on evenings or set days, so study fits around work.",
+    ],
+  },
+  {
+    ...audiences[2],
+    slug: "new-to-uk",
+    helpWith: [
+      "How UK study and qualifications work.",
+      "How student finance works, and the eligibility rules.",
+      "What to expect when applying, step by step.",
+    ],
+  },
+  {
+    ...audiences[3],
+    slug: "parents-carers",
+    helpWith: [
+      "Who Sage is, and that we're independent.",
+      "What's free: the call and the guidance.",
+      "How we're paid, plainly.",
+    ],
+  },
+  {
+    line: "Line 05",
+    who: "Returning to education",
+    detail: "30s, 40s and beyond",
+    quote: "Is it too late for me?",
+    weSay: "There's no upper age limit.",
+    slug: "returning",
+    helpWith: [
+      "There's no upper age limit. Plenty of people start a degree in their 30s, 40s and beyond.",
+      "Degrees with a foundation year if you've been out of education for a while.",
+      "Some courses run on evenings or set days. We'll show you which.",
+    ],
+  },
+] as const;
+
 /** Brand Book 01 — what Sage does, in three steps. */
 export const steps = [
   {
