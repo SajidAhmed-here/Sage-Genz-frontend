@@ -44,7 +44,7 @@ export function PopularCourses() {
       <Container className="grid gap-10 lg:grid-cols-12 lg:items-center lg:gap-12">
         <div className="lg:col-span-4">
           <Kicker>Popular courses</Kicker>
-          <Headline id="popular-heading" line1="Where most" line2="people start." className="mt-3" />
+          <Headline id="popular-heading" line1="Where most" line2="people start." size="md" className="mt-3" />
           <p className="mt-5 max-w-[38ch] text-char/65">
             Healthcare and business are the courses people ask us about most. Here are a few of them.
           </p>
@@ -65,7 +65,7 @@ export function PopularCourses() {
             return (
               <article
                 key={f.subject}
-                className="group flex flex-col overflow-hidden rounded-3xl border border-line bg-white transition-[box-shadow,transform] duration-500 hover:-translate-y-1.5 hover:shadow-[0_30px_60px_-30px_rgba(18,48,42,0.45)]"
+                className="group flex flex-col overflow-hidden rounded-md border-[1.5px] border-forest bg-white transition-[box-shadow,transform] duration-200 hover:-translate-x-1.5 hover:-translate-y-1.5 hover:shadow-[7px_7px_0_var(--forest)]"
               >
                 <div className="relative h-44 overflow-hidden">
                   <Image
@@ -78,11 +78,11 @@ export function PopularCourses() {
                     style={{ objectPosition: photo.focus }}
                   />
                   <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-forest/85 via-forest/20 to-transparent" />
-                  <span className="absolute left-4 top-4 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-forest backdrop-blur">
+                  <span className="label-mono absolute left-4 top-4 rounded-sm border-[1.5px] border-forest bg-cream px-2.5 py-1 text-forest">
                     {total} courses
                   </span>
                   <div className="absolute inset-x-0 bottom-0 p-5 text-white">
-                    <h3 className="text-2xl font-normal leading-tight tracking-tight">{f.title}</h3>
+                    <h3 className="text-3xl font-bold leading-[0.95] tracking-[-0.045em]">{f.title}</h3>
                     <p className="mt-1 line-clamp-1 text-[13px] text-white/85">{f.blurb}</p>
                   </div>
                 </div>

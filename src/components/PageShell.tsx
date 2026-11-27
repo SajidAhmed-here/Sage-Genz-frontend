@@ -36,7 +36,11 @@ export function PageShell({
       <Header />
       <main id="main" className="flex-1">
         <section className="px-3 pt-3 sm:px-5 sm:pt-4">
-          <div className="relative isolate overflow-hidden rounded-[28px] bg-forest text-white">
+          <div className="relative isolate overflow-hidden rounded-md border-[1.5px] border-forest bg-forest text-white">
+            <span className="crosshair right-4 top-4 hidden text-white/60 sm:block" aria-hidden="true" />
+            <p aria-hidden="true" className="label-mono vertical-label absolute bottom-6 right-5 hidden text-white/55 sm:block">
+              Sage &mdash; {crumb}
+            </p>
             <Image
               src={image}
               alt={imageAlt}
@@ -63,7 +67,7 @@ export function PageShell({
                   </li>
                 </ol>
               </nav>
-              <h1 className="mt-6 text-[clamp(2.6rem,6.5vw,5.5rem)] font-semibold leading-[0.95] tracking-[-0.04em]">
+              <h1 className="mt-6 text-[clamp(3rem,8vw,7rem)] font-bold leading-[0.88] tracking-[-0.055em] [text-shadow:0_2px_30px_rgba(0,0,0,0.35)]">
                 <span className="rise-in block text-brass" style={{ ["--d" as string]: "100ms" }}>
                   {line1}
                 </span>

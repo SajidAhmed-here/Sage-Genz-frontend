@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Lora, Poppins } from "next/font/google";
+import { IBM_Plex_Mono, Lora, Poppins } from "next/font/google";
 import "./globals.css";
 import { ScrollReveal } from "@/components/ScrollReveal";
 
@@ -8,7 +8,16 @@ import { ScrollReveal } from "@/components/ScrollReveal";
 const poppins = Poppins({
   variable: "--font-poppins",
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
+  weight: ["300", "400", "500", "600", "700", "800"],
+  display: "swap",
+});
+
+/* Spec-sheet labels only (section numbers, captions, figure marks), as on
+   the brand book's reference pages. Never for body copy. */
+const plexMono = IBM_Plex_Mono({
+  variable: "--font-plex-mono",
+  subsets: ["latin"],
+  weight: ["400", "500"],
   display: "swap",
 });
 
@@ -54,7 +63,7 @@ export default function RootLayout({
     <html
       lang="en-GB"
       data-scroll-behavior="smooth"
-      className={`${poppins.variable} ${lora.variable} h-full`}
+      className={`${poppins.variable} ${lora.variable} ${plexMono.variable} h-full`}
     >
       <body className="min-h-full flex flex-col">
         {children}

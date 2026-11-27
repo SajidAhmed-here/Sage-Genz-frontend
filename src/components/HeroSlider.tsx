@@ -134,7 +134,7 @@ export function HeroSlider() {
   return (
     <section aria-roledescription="carousel" aria-label="Introducing Sage" className="relative px-3 pt-3 sm:px-5 sm:pt-4">
       <div
-        className="relative isolate h-[min(82svh,760px)] min-h-[560px] overflow-hidden rounded-[28px] bg-forest text-white"
+        className="relative isolate h-[min(82svh,760px)] min-h-[560px] overflow-hidden rounded-md border-[1.5px] border-forest bg-forest text-white"
         onFocus={(e) => {
           // Keyboard focus pauses (accessibility); mouse clicks on the arrows don't.
           if (e.target.matches(":focus-visible")) setFocused(true);
@@ -150,6 +150,19 @@ export function HeroSlider() {
           touchX.current = null;
         }}
       >
+        {/* Poster furniture: corner registration marks, a figure label and a
+            vertical edge label. Decorative only. */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 hidden sm:block">
+          <span className="crosshair left-4 top-4 text-white/60" />
+          <span className="crosshair right-4 top-4 text-white/60" />
+          <p className="label-mono absolute left-12 top-4 text-white/75">
+            Sage &mdash; Fig. 00 / N&deg; {pad(index + 1)}
+          </p>
+          <p className="label-mono vertical-label absolute right-5 top-1/2 -translate-y-1/2 whitespace-nowrap text-white/55">
+            Independent guidance &mdash; Sage
+          </p>
+        </div>
+
         <div aria-live={paused ? "polite" : "off"}>
           {slides.map((s, i) => {
             const active = i === index;
@@ -193,7 +206,7 @@ export function HeroSlider() {
                   </Heading>
 
                   <div className="hero-panel lg:col-span-5 lg:col-start-8">
-                    <div className="rounded-3xl bg-cream/95 p-5 text-char shadow-[0_30px_60px_-30px_rgba(0,0,0,0.6)] backdrop-blur-md sm:p-8">
+                    <div className="rounded-sm border-2 border-forest bg-cream p-5 text-char shadow-[8px_8px_0_var(--brass)] sm:p-8">
                       <p className="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.16em] text-mid">
                         <span aria-hidden="true" className="h-px w-8 bg-brass" />
                         {s.tag}

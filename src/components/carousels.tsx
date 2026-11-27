@@ -19,7 +19,7 @@ function Arrow({ dir, onClick, label }: { dir: "prev" | "next"; onClick: () => v
       onClick={onClick}
       aria-label={label}
       title={label}
-      className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-line bg-white text-forest transition-colors hover:border-deep hover:bg-deep hover:text-white"
+      className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-sm border-2 border-forest bg-white text-forest transition-[background-color,color,transform,box-shadow] duration-200 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-forest hover:text-white hover:shadow-[3px_3px_0_var(--brass)]"
     >
       <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d={dir === "prev" ? "M15 6l-6 6 6 6" : "M9 6l6 6-6 6"} />
@@ -84,7 +84,7 @@ export function PeopleCarousel() {
         aria-label="People we help"
       >
         {people.map((p) => (
-          <li key={p.who} className="group relative aspect-[3/4] w-[78vw] max-w-[340px] shrink-0 snap-start overflow-hidden rounded-3xl">
+          <li key={p.who} className="group relative aspect-[3/4] w-[78vw] max-w-[340px] shrink-0 snap-start overflow-hidden rounded-md border-[1.5px] border-forest">
             <Image
               src={p.src}
               alt={p.alt}
@@ -96,10 +96,10 @@ export function PeopleCarousel() {
             />
             <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-forest/85 via-forest/20 to-transparent" />
             <div className="absolute inset-x-0 bottom-0 p-6 text-white">
-              <p className="text-xs uppercase tracking-[0.14em] text-white/70">{p.detail}</p>
-              <h3 className="mt-1 text-2xl font-normal">{p.who}</h3>
+              <p className="label-mono text-white/75">{p.detail}</p>
+              <h3 className="mt-1 text-3xl font-bold leading-none tracking-[-0.04em]">{p.who}</h3>
               <p className="mt-2 font-serif text-[15px] italic text-white/85">&ldquo;{p.quote}&rdquo;</p>
-              <p className="glass mt-4 rounded-full px-4 py-2 text-sm text-forest">{p.weSay}</p>
+              <p className="glass mt-4 rounded-sm px-4 py-2 text-sm font-medium text-forest shadow-[4px_4px_0_var(--brass)]">{p.weSay}</p>
             </div>
           </li>
         ))}
@@ -130,8 +130,8 @@ export function MythSlider() {
       <Container className="grid items-center gap-10 lg:grid-cols-12 lg:gap-14">
         {/* Left: heading and the four questions as tabs */}
         <div className="lg:col-span-5">
-          <p className="text-sm text-white/60">Honest answers</p>
-          <Headline id="myths-heading" line1="What people worry about" line2="before they call." className="headline-light mt-3" />
+          <Kicker light>Honest answers</Kicker>
+          <Headline id="myths-heading" line1="What people worry about" line2="before they call." size="md" className="headline-light mt-3" />
 
           <ul className="mt-8 space-y-1.5" aria-label="Common worries">
             {myths.map((x, k) => {
@@ -181,7 +181,7 @@ export function MythSlider() {
         {/* Right: the answer card */}
         <div className="lg:col-span-7">
           <figure
-            className="myth-card relative overflow-hidden rounded-[28px] border border-white/15 bg-white/[0.07] p-8 backdrop-blur-md transition-[border-color,background-color] duration-500 hover:border-brass/50 hover:bg-white/[0.1] sm:p-12"
+            className="myth-card relative overflow-hidden rounded-md border-[1.5px] border-white/30 bg-white/[0.06] p-8 transition-[border-color,background-color,box-shadow,transform] duration-300 hover:-translate-x-1 hover:-translate-y-1 hover:border-brass hover:shadow-[8px_8px_0_var(--brass)] sm:p-12"
             aria-live="polite"
             onFocus={(e) => e.target.matches(":focus-visible") && setPaused(true)}
             onBlur={() => setPaused(false)}
@@ -190,11 +190,11 @@ export function MythSlider() {
               &rdquo;
             </span>
             <div key={i} className="relative">
-              <p className="myth-in text-sm font-medium uppercase tracking-[0.16em] text-brass">They ask</p>
+              <p className="myth-in label-mono text-brass">They ask</p>
               <blockquote className="myth-in [--d:80ms]">
-                <p className="mt-3 text-[clamp(2.2rem,4.6vw,3.6rem)] font-light leading-tight tracking-tight">&ldquo;{m.myth}&rdquo;</p>
+                <p className="mt-3 text-[clamp(2.4rem,5vw,4rem)] font-bold leading-[0.95] tracking-[-0.045em]">&ldquo;{m.myth}&rdquo;</p>
               </blockquote>
-              <p className="myth-in mt-8 text-sm font-medium uppercase tracking-[0.16em] text-white/50 [--d:200ms]">We say</p>
+              <p className="myth-in label-mono mt-8 text-white/50 [--d:200ms]">We say</p>
               <figcaption className="myth-in mt-2 max-w-[46ch] text-xl leading-relaxed text-white/90 [--d:280ms]">{m.fact}</figcaption>
             </div>
 
@@ -221,7 +221,7 @@ function DarkArrow({ dir, onClick, label }: { dir: "prev" | "next"; onClick: () 
       onClick={onClick}
       aria-label={label}
       title={label}
-      className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/25 text-white transition-[background-color,color,border-color,transform] duration-300 hover:scale-110 hover:border-brass hover:bg-brass hover:text-forest active:scale-95"
+      className="inline-flex h-11 w-11 items-center justify-center rounded-sm border-2 border-white/40 text-white transition-[background-color,color,border-color,transform] duration-300 hover:scale-110 hover:border-brass hover:bg-brass hover:text-forest active:scale-95"
     >
       <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d={dir === "prev" ? "M15 6l-6 6 6 6" : "M9 6l6 6-6 6"} />

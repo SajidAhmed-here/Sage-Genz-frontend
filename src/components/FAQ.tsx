@@ -22,7 +22,7 @@ export function FAQ({
         {heading && (
           <div className="lg:col-span-4">
             <Kicker>FAQ</Kicker>
-            <Headline id="faq-heading" line1="Questions" line2="people ask us." className="mt-3" />
+            <Headline id="faq-heading" line1="Questions" line2="people ask us." size="md" className="mt-3" />
             <p className="mt-5 text-char/65">Including the awkward ones about money and guarantees.</p>
             {limit && (
               <div className="mt-6">
@@ -40,10 +40,10 @@ export function FAQ({
                 <li
                   key={item.id}
                   id={item.id}
-                  className={`scroll-mt-28 rounded-xl border transition-[background-color,border-color,box-shadow] duration-300 ${
+                  className={`scroll-mt-28 rounded-sm border-[1.5px] border-forest transition-[background-color,transform,box-shadow] duration-200 ${
                     isOpen
-                      ? "border-pale bg-mist"
-                      : "border-line bg-white hover:border-pale hover:shadow-[0_14px_30px_-20px_rgba(18,48,42,0.35)]"
+                      ? "bg-mist shadow-[5px_5px_0_var(--forest)]"
+                      : "bg-white hover:-translate-x-1 hover:-translate-y-1 hover:shadow-[5px_5px_0_var(--brass)]"
                   }`}
                 >
                   <h3>
@@ -55,10 +55,10 @@ export function FAQ({
                       onClick={() => setOpen(isOpen ? null : item.id)}
                       className="group flex w-full items-center justify-between gap-4 px-6 py-5 text-left"
                     >
-                      <span className="text-[17px] font-medium text-forest transition-colors group-hover:text-mid">{item.q}</span>
+                      <span className="text-[17px] font-semibold text-forest transition-colors group-hover:text-mid">{item.q}</span>
                       <span
                         aria-hidden="true"
-                        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-[background-color,color,transform] duration-300 ${
+                        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-sm transition-[background-color,color,transform] duration-300 ${
                           isOpen ? "rotate-180 bg-deep text-white" : "bg-mist text-deep group-hover:rotate-90 group-hover:bg-deep group-hover:text-white"
                         }`}
                       >

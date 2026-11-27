@@ -101,7 +101,7 @@ export function BookCTA() {
   }
 
   const field =
-    "w-full rounded-lg border bg-white px-4 py-3 text-[16px] text-char placeholder:text-char/40 focus:outline-none focus:ring-2 focus:ring-deep/25";
+    "w-full rounded-lg border bg-white px-3.5 py-2.5 text-[16px] text-char placeholder:text-char/40 focus:outline-none focus:ring-2 focus:ring-deep/25";
   const fieldBorder = (k: keyof Errors) => (errors[k] ? "border-[#b42318]" : "border-[#cfd6cc] focus:border-deep");
   const errorText = (k: keyof Errors) =>
     errors[k] ? (
@@ -113,16 +113,16 @@ export function BookCTA() {
   const optional = <span className="font-normal text-char/55">(optional)</span>;
 
   return (
-    <section id="book" aria-labelledby="book-heading" className="scroll-mt-24 bg-cream py-20 sm:py-28">
-      <Container className="grid gap-12 lg:grid-cols-12 lg:gap-16">
+    <section id="book" aria-labelledby="book-heading" className="scroll-mt-24 bg-cream py-10 sm:py-12">
+      <Container className="grid gap-10 lg:grid-cols-12 lg:items-center lg:gap-14">
         <div className="lg:col-span-5">
           <Kicker>Get started</Kicker>
-          <Headline id="book-heading" line1="Book your free" line2="15-minute call." className="mt-3" />
-          <p className="mt-4 text-lg text-char/75">
+          <Headline id="book-heading" line1="Book your free" line2="15-minute call." size="md" className="mt-3" />
+          <p className="mt-4 text-char/75">
             Tell us a little about where you are now. We&rsquo;ll call you back to talk it through, then send you a
             shortlist of routes that fit.
           </p>
-          <ul className="mt-8 space-y-3">
+          <ul className="mt-5 space-y-2">
             {["Free, with no obligation", "Honest advice, no hard sell", "Any age, any background"].map((t) => (
               <li key={t} className="flex items-center gap-3 text-char/85">
                 <span className="flex h-6 w-6 items-center justify-center rounded-full bg-deep text-white">
@@ -133,13 +133,13 @@ export function BookCTA() {
             ))}
           </ul>
 
-          <div className="mt-10 rounded-2xl border border-line bg-white p-6">
+          <div className="mt-6 rounded-md border-[1.5px] border-forest bg-white p-5">
             <p className="font-semibold text-forest">Prefer to talk now?</p>
-            <a href={site.phoneHref} className="mt-3 flex items-center gap-3 text-xl font-semibold text-deep hover:text-forest">
+            <a href={site.phoneHref} className="mt-2 flex items-center gap-3 text-xl font-semibold text-deep hover:text-forest">
               <IconPhone className="h-5 w-5 text-brass" />
               {site.phone}
             </a>
-            <a href={`mailto:${site.email}`} className="mt-2 flex items-center gap-3 text-char/75 hover:text-forest">
+            <a href={`mailto:${site.email}`} className="mt-1.5 flex items-center gap-3 text-char/75 hover:text-forest">
               <IconMail className="h-5 w-5 text-brass" />
               {site.email}
             </a>
@@ -148,7 +148,7 @@ export function BookCTA() {
 
         <div className="lg:col-span-7">
           {status === "success" ? (
-            <div role="status" className="rounded-2xl border border-line bg-white p-8 shadow-[0_20px_50px_-30px_rgba(18,48,42,0.35)] sm:p-12">
+            <div role="status" className="rounded-md border-[1.5px] border-forest bg-white p-8 shadow-[8px_8px_0_var(--forest)] sm:p-12">
               <span className="flex h-12 w-12 items-center justify-center rounded-full bg-deep text-white">
                 <IconCheck className="h-6 w-6" />
               </span>
@@ -165,9 +165,9 @@ export function BookCTA() {
             <form
               noValidate
               onSubmit={handleSubmit}
-              className="rounded-2xl border border-line bg-white p-6 shadow-[0_20px_50px_-30px_rgba(18,48,42,0.35)] sm:p-10"
+              className="rounded-md border-[1.5px] border-forest bg-white p-6 shadow-[8px_8px_0_var(--forest)] sm:p-6"
             >
-              <div className="grid gap-5 sm:grid-cols-2">
+              <div className="grid gap-4 sm:grid-cols-3">
                 <div>
                   <label htmlFor="name" className={labelCls}>
                     Your name
@@ -206,7 +206,7 @@ export function BookCTA() {
                   />
                   {errorText("phone")}
                 </div>
-                <div className="sm:col-span-2">
+                <div>
                   <label htmlFor="email" className={labelCls}>
                     Email {optional}
                   </label>
@@ -225,13 +225,13 @@ export function BookCTA() {
                 </div>
               </div>
 
-              <fieldset className="mt-6">
+              <fieldset className="mt-4">
                 <legend className={labelCls}>Which sounds most like you? {optional}</legend>
                 <div className="mt-1 flex flex-wrap gap-2">
                   {[...audiences.map((a) => a.who), "Something else"].map((who) => (
                     <label key={who} className="cursor-pointer">
                       <input type="radio" name="audience" value={who} className="peer sr-only" />
-                      <span className="inline-flex min-h-10 items-center rounded-full border border-[#cfd6cc] bg-white px-4 text-sm text-char transition-colors hover:border-deep peer-checked:border-deep peer-checked:bg-deep peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brass">
+                      <span className="inline-flex min-h-8 items-center rounded-full border border-[#cfd6cc] bg-white px-3.5 text-[13px] text-char transition-colors hover:border-deep peer-checked:border-deep peer-checked:bg-deep peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brass">
                         {who}
                       </span>
                     </label>
@@ -239,23 +239,23 @@ export function BookCTA() {
                 </div>
               </fieldset>
 
-              <div className="mt-6">
+              <div className="mt-4">
                 <label htmlFor="message" className={labelCls}>
                   Where are you now? {optional}
                 </label>
                 <textarea
                   id="message"
                   name="message"
-                  rows={3}
+                  rows={2}
                   placeholder="For example: finished college last year, working full-time, interested in nursing."
                   className={`${field} resize-y border-[#cfd6cc] focus:border-deep`}
                 />
               </div>
 
-              <div className="mt-6 space-y-4 rounded-xl bg-mist p-5">
+              <div className="mt-4 space-y-2 rounded-xl bg-mist p-3.5">
                 <label className="flex cursor-pointer items-start gap-3">
                   <input type="checkbox" name="under18" className="mt-1 h-[18px] w-[18px] shrink-0 accent-[#2f4a3c]" />
-                  <span className="text-sm text-char/80">
+                  <span className="text-[13px] leading-snug text-char/80">
                     I&rsquo;m under 18. We&rsquo;ll invite a parent or carer onto the call.
                   </span>
                 </label>
@@ -271,7 +271,7 @@ export function BookCTA() {
                       onBlur={onBlur("consent")}
                       className="mt-1 h-[18px] w-[18px] shrink-0 accent-[#2f4a3c]"
                     />
-                    <span className="text-sm text-char/80">{CONSENT_TEXT}</span>
+                    <span className="text-[13px] leading-snug text-char/80">{CONSENT_TEXT}</span>
                   </label>
                   {errorText("consent")}
                 </div>
@@ -290,11 +290,11 @@ export function BookCTA() {
               <button
                 type="submit"
                 disabled={status === "submitting"}
-                className="btn btn-brass mt-8 w-full disabled:cursor-wait disabled:opacity-70"
+                className="btn btn-brass mt-4 w-full disabled:cursor-wait disabled:opacity-70"
               >
                 {status === "submitting" ? "Sending…" : "Book my free call"}
               </button>
-              <p className="mt-4 text-center text-xs text-char/55">
+              <p className="mt-3 text-center text-xs text-char/55">
                 We use your details only to arrange your call. {site.independent}
               </p>
             </form>

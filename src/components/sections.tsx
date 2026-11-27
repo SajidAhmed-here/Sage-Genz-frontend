@@ -29,15 +29,19 @@ export function Headline({
   line2,
   id,
   className = "",
+  size = "lg",
 }: {
   as?: "h1" | "h2";
   line1: string;
   line2: string;
   id?: string;
   className?: string;
+  /** "md" for headings that sit in a narrow column beside other content. */
+  size?: "lg" | "md";
 }) {
+  const sizeCls = size === "md" ? "text-[clamp(2.3rem,4.2vw,3.75rem)]" : "text-[clamp(2.5rem,6vw,5rem)]";
   return (
-    <Tag id={id} className={`headline text-[clamp(2.1rem,4.6vw,3.6rem)] ${className}`}>
+    <Tag id={id} className={`headline ${sizeCls} ${className}`}>
       {line1}
       <br />
       <em>{line2}</em>
@@ -45,8 +49,29 @@ export function Headline({
   );
 }
 
-export function Kicker({ children }: { children: React.ReactNode }) {
-  return <p className="text-sm text-char/55">{children}</p>;
+/** Numbered spec-sheet label: "01 / How it works". Numbers count up per page (CSS counter). */
+export function Kicker({ children, light = false }: { children: React.ReactNode; light?: boolean }) {
+  return <p className={`kicker label-mono ${light ? "text-white/70" : "text-char/70"}`}>{children}</p>;
+}
+
+/** Decorative barcode, as on the brand book's poster references. */
+export function Barcode({ className = "" }: { className?: string }) {
+  // A fixed pattern of bar widths so it renders the same on server and client.
+  const bars = [3, 1, 2, 1, 1, 3, 1, 2, 2, 1, 3, 1, 1, 2, 1, 3, 2, 1, 1, 2, 3, 1, 2, 1, 1, 3, 1, 2];
+  let x = 0;
+  const rects = bars.map((w, i) => {
+    const r = i % 2 === 0 ? <rect key={i} x={x} y={0} width={w} height={34} /> : null;
+    x += w + 1;
+    return r;
+  });
+  return (
+    <svg viewBox={`0 0 ${x} 44`} className={className} aria-hidden="true" fill="currentColor">
+      {rects}
+      <text x={0} y={43} fontSize={7} fontFamily="var(--font-plex-mono), monospace" letterSpacing={1.4}>
+        SAGE-EDU-0001
+      </text>
+    </svg>
+  );
 }
 
 /** The logo's three rounded bars, floating, as decoration. */
@@ -81,23 +106,36 @@ export function FloatingBars({ className = "", rotate = 0 }: { className?: strin
 
 export function Discover() {
   return (
-    <section id="discover" aria-labelledby="discover-heading" className="relative isolate overflow-hidden pt-16 pb-10 sm:pt-24">
-      <div className="glow left-[-10%] top-10 h-[420px] w-[420px] bg-pale" />
-      <div className="glow right-[-8%] top-40 h-[360px] w-[360px] bg-brass/25" />
+    <section id="discover" aria-labelledby="discover-heading" className="relative isolate overflow-hidden pt-12 sm:pt-14">
       <Container>
-        <div className="relative">
-          <FloatingBars className="-top-10 right-2 hidden h-36 w-24 md:block lg:right-16" />
-          <div className="glass rounded-3xl px-7 py-10 sm:px-12 sm:py-14">
-            <Headline id="discover-heading" line1="Discover a world of" line2="options." />
-          </div>
-          <FloatingBars className="-bottom-12 left-6 hidden h-24 w-16 md:block" />
+        <div className="flex items-start justify-between gap-6">
+          <Kicker>Intro</Kicker>
+          <p className="label-mono hidden text-char/50 sm:block">Fig. 01 &mdash; What Sage does</p>
         </div>
-        <div className="mt-12 grid gap-8 md:mt-20 md:grid-cols-2 md:gap-12">
-          <p className="max-w-[26ch] text-2xl font-light leading-snug text-forest sm:text-[1.75rem]">
-            Sage helps people work out their <span className="font-normal text-mid">next step in education.</span>
-          </p>
-          <div className="md:justify-self-end">
-            <p className="max-w-[34ch] text-lg text-char/75">
+
+        {/* One giant statement as the section opener, logo bars standing beside it. */}
+        {/* One giant statement as the section opener (two lines on desktop),
+            logo bars standing beside the short second line. */}
+        <div className="relative mt-5">
+          <h2 id="discover-heading" className="headline text-[clamp(3rem,7vw,6.25rem)] leading-[0.9]">
+            Discover a world of
+            <br />
+            <em>options.</em>
+          </h2>
+          <FloatingBars className="bottom-0 right-0 hidden h-32 w-20 md:block lg:right-10" />
+        </div>
+
+        {/* Spec strip: two lettered columns between hard rules. */}
+        <div className="mt-8 grid border-y-[1.5px] border-forest md:mt-10 md:grid-cols-2">
+          <div className="py-6 md:border-r-[1.5px] md:border-forest md:pr-10">
+            <p className="label-mono text-brass">A &mdash; What we do</p>
+            <p className="mt-3 max-w-[24ch] text-2xl font-semibold leading-snug tracking-tight text-forest sm:text-3xl">
+              Sage helps people work out their <span className="text-mid">next step in education.</span>
+            </p>
+          </div>
+          <div className="border-t-[1.5px] border-forest py-6 md:border-t-0 md:pl-10">
+            <p className="label-mono text-brass">B &mdash; The first step</p>
+            <p className="mt-3 max-w-[30ch] text-lg text-char/80">
               The first call is <strong className="font-semibold text-forest">free</strong> and takes about{" "}
               <strong className="font-semibold text-forest">15 minutes</strong>.
             </p>
@@ -108,24 +146,28 @@ export function Discover() {
         </div>
       </Container>
 
-      <div className="mt-16">
-        <Container>
-          <Kicker>Courses with partner providers in</Kicker>
+      {/* Giant city marquee, alternating solid and outlined type. */}
+      <div className="mt-10 border-t-[1.5px] border-forest bg-forest py-2.5 text-cream">
+        <Container className="flex items-center justify-between">
+          <p className="label-mono text-cream/70">Courses with partner providers in</p>
+          <p className="label-mono hidden text-cream/50 sm:block">{cities.length} cities</p>
         </Container>
-        <div className="marquee mt-5 overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_8%,#000_92%,transparent)]">
-          <ul className="marquee-track flex w-max gap-14 pr-14">
-            {[...cities, ...cities].map((c, i) => (
-              <li
-                key={`${c}-${i}`}
-                aria-hidden={i >= cities.length ? true : undefined}
-                className="flex items-center gap-3 whitespace-nowrap text-2xl font-light text-char/45"
-              >
-                <IconPin className="h-5 w-5 text-brass" />
-                {c}
-              </li>
-            ))}
-          </ul>
-        </div>
+      </div>
+      <div className="marquee overflow-hidden border-b-[1.5px] border-forest py-5">
+        <ul className="marquee-track flex w-max items-center gap-10 pr-10">
+          {[...cities, ...cities].map((c, i) => (
+            <li
+              key={`${c}-${i}`}
+              aria-hidden={i >= cities.length ? true : undefined}
+              className="flex items-center gap-10 whitespace-nowrap text-[clamp(2.25rem,4.5vw,4rem)] font-bold uppercase leading-none tracking-[-0.04em]"
+            >
+              <span className={i % 2 ? "text-outline" : "text-forest"}>{c}</span>
+              <span aria-hidden="true" className="relative inline-block h-6 w-6 text-brass">
+                <span className="crosshair inset-0 h-6! w-6!" />
+              </span>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );
@@ -141,7 +183,7 @@ export function Split() {
       <Container className="grid items-center gap-14 lg:grid-cols-2">
         <div>
           <Kicker>Honest guidance</Kicker>
-          <Headline id="split-heading" line1="Clear options for" line2="every starting point." className="mt-3" />
+          <Headline id="split-heading" line1="Clear options for" line2="every starting point." size="md" className="mt-3" />
           <p className="mt-6 max-w-[46ch] text-lg text-char/75">
             College leavers, career changers, people new to the UK, and the parents and carers supporting them.
             Tell us where you are, and we&rsquo;ll show you the routes that fit.
@@ -156,8 +198,10 @@ export function Split() {
           </div>
         </div>
 
-        <div className="relative">
-          <div className="group relative aspect-[5/4] overflow-hidden rounded-3xl">
+        <figure className="relative">
+          <span className="crosshair -left-2.5 -top-2.5 text-forest" aria-hidden="true" />
+          <span className="crosshair -right-2.5 -top-2.5 text-forest" aria-hidden="true" />
+          <div className="group relative aspect-[5/4] overflow-hidden rounded-md border-[1.5px] border-forest">
             <Image
               src={imgCall}
               alt="A woman smiling on the phone, laptop open beside her"
@@ -168,13 +212,17 @@ export function Split() {
               style={{ objectPosition: "55% 35%" }}
             />
           </div>
-          <div className="glass absolute inset-x-4 bottom-5 flex items-center gap-3 rounded-full py-2 pl-5 pr-2 sm:inset-x-8">
+          <div className="glass absolute inset-x-4 bottom-12 flex items-center gap-3 rounded-md py-2 pl-5 pr-2 shadow-[5px_5px_0_var(--forest)] sm:inset-x-8">
             <p className="flex-1 truncate text-sm text-char/80">
               &ldquo;I&rsquo;m 34 and never did A-levels. Is it too late?&rdquo;
             </p>
-            <span className="shrink-0 rounded-full bg-deep px-4 py-2 text-sm font-medium text-white">It&rsquo;s not.</span>
+            <span className="shrink-0 rounded-sm bg-forest px-4 py-2 text-sm font-semibold text-white">It&rsquo;s not.</span>
           </div>
-        </div>
+          <figcaption className="label-mono mt-3 flex justify-between text-char/70">
+            <span>Fig. 02 / The first call</span>
+            <span className="text-char/40">By phone &middot; 15 min</span>
+          </figcaption>
+        </figure>
       </Container>
     </section>
   );
@@ -189,7 +237,6 @@ const stepIcons = [<IconChat key="c" />, <IconList key="l" />, <IconRoute key="r
 export function Steps({ showLink = true }: { showLink?: boolean }) {
   return (
     <section aria-labelledby="steps-heading" className="relative isolate overflow-hidden bg-mist py-16 sm:py-20">
-      <div className="glow right-[-10%] top-1/3 h-[380px] w-[380px] bg-white" />
       <Container>
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div>
@@ -203,25 +250,31 @@ export function Steps({ showLink = true }: { showLink?: boolean }) {
           )}
         </div>
 
-        <ol className="mt-10 grid gap-5 md:mt-12 md:grid-cols-3">
+        {/* Numbered process strip: one row between hard rules, giant numbers.
+            Each step inverts to forest on hover. */}
+        <ol className="mt-10 grid border-y-[1.5px] border-forest md:mt-12 md:grid-cols-3">
           {steps.map((s, i) => (
-            <li key={s.n} className="glass lift group relative flex flex-col overflow-hidden rounded-3xl p-7">
-              {/* Big step number, tinted on hover */}
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute -right-1 -top-5 text-[7.5rem] font-semibold leading-none tracking-tighter text-deep/[0.06] transition-colors duration-500 group-hover:text-brass/25"
-              >
-                {s.n}
-              </span>
-              <IconBadge>{stepIcons[i]}</IconBadge>
-              <p className="mt-6 text-xs font-medium tracking-[0.14em] text-char/45">STEP {s.n}</p>
-              <h3 className="mt-1 text-2xl font-normal text-forest">{s.title}</h3>
-              <p className="mt-2 text-char/70">{s.body}</p>
-              {/* Brass bar that draws in on hover */}
-              <span
-                aria-hidden="true"
-                className="absolute inset-x-7 bottom-0 h-[3px] origin-left scale-x-0 rounded-full bg-brass transition-transform duration-500 group-hover:scale-x-100"
-              />
+            <li
+              key={s.n}
+              className={`group relative flex flex-col px-1 py-8 transition-colors duration-300 hover:bg-forest md:px-7 ${
+                i > 0 ? "border-t-[1.5px] border-forest md:border-l-[1.5px] md:border-t-0" : ""
+              }`}
+            >
+              <div className="flex items-start justify-between">
+                <span className="text-[clamp(4.5rem,8vw,7rem)] font-bold leading-[0.8] tracking-[-0.06em] text-forest transition-colors duration-300 group-hover:text-brass">
+                  {s.n}
+                </span>
+                <span className="text-forest transition-colors duration-300 group-hover:text-cream">
+                  <IconBadge>{stepIcons[i]}</IconBadge>
+                </span>
+              </div>
+              <p className="label-mono mt-6 text-char/50 transition-colors duration-300 group-hover:text-cream/60">
+                Step {s.n} &mdash; {s.short}
+              </p>
+              <h3 className="mt-1 text-2xl font-bold tracking-tight text-forest transition-colors duration-300 group-hover:text-white">
+                {s.title}
+              </h3>
+              <p className="mt-2 text-char/75 transition-colors duration-300 group-hover:text-cream/85">{s.body}</p>
             </li>
           ))}
         </ol>
@@ -261,13 +314,14 @@ export function Routes() {
                 <span className="icon-pop inline-flex h-11 w-11 items-center justify-center rounded-full bg-brass/12 text-brass group-hover:bg-brass group-hover:text-white">
                   {routeIcons[r.id]}
                 </span>
-                <span className="text-sm font-medium tabular-nums text-char/30 transition-colors group-hover:text-brass">
+                <span className="text-5xl font-bold leading-none tracking-[-0.06em] text-forest/15 transition-colors group-hover:text-brass">
                   0{i + 1}
                 </span>
               </div>
-              <h3 className="mt-5 text-xl font-normal leading-snug text-forest">{r.name}</h3>
+              <p className="label-mono mt-5 text-char/50">Level 0{i + 1}</p>
+              <h3 className="mt-1 text-xl font-bold leading-snug tracking-tight text-forest">{r.name}</h3>
               <p className="mb-4 mt-2 text-[15px] text-char/70">{r.what}</p>
-              <p className="mt-auto flex gap-2 border-t border-line pt-4 text-sm text-char/60">
+              <p className="mt-auto flex gap-2 border-t-[1.5px] border-forest pt-4 text-sm text-char/70">
                 <IconCheck className="mt-0.5 h-4 w-4 shrink-0 text-deep" />
                 {r.suits}
               </p>
@@ -301,7 +355,7 @@ export function CitiesGrid() {
         </div>
         <ul className="mx-auto mt-12 flex max-w-4xl flex-wrap justify-center gap-3">
           {cities.map((c) => (
-            <li key={c} className="glass lift flex cursor-default items-center gap-2.5 rounded-full px-5 py-3 text-lg font-light text-forest hover:bg-white">
+            <li key={c} className="glass lift flex cursor-default items-center gap-2.5 rounded-sm px-5 py-3 text-lg font-semibold tracking-tight text-forest">
               <IconPin className="h-5 w-5 text-brass" />
               {c}
             </li>
@@ -326,20 +380,23 @@ export function Facts() {
         </div>
         <div className="mx-auto mt-14 grid max-w-5xl gap-5 md:grid-cols-3">
           <div className="card card-hover group p-7">
-            <p className="text-6xl font-light tracking-tight text-forest">{tuitionClaim.figure}</p>
-            <p className="mt-3 font-medium text-forest">{tuitionClaim.label}</p>
+            <p className="label-mono text-brass">A / Fees</p>
+            <p className="mt-3 text-7xl font-bold leading-none tracking-[-0.06em] text-forest">{tuitionClaim.figure}</p>
+            <p className="mt-4 font-semibold text-forest">{tuitionClaim.label}</p>
             <p className="mt-2 text-sm text-char/60">
               {tuitionClaim.condition} {tuitionClaim.source}.
             </p>
           </div>
           <div className="card card-hover group p-7">
-            <p className="text-6xl font-light tracking-tight text-forest">Free</p>
-            <p className="mt-3 font-medium text-forest">To you, always</p>
+            <p className="label-mono text-brass">B / Our service</p>
+            <p className="mt-3 text-7xl font-bold leading-none tracking-[-0.06em] text-forest">Free</p>
+            <p className="mt-4 font-semibold text-forest">To you, always</p>
             <p className="mt-2 text-sm text-char/60">{site.howWereFunded}</p>
           </div>
           <div className="card card-hover group p-7">
-            <IconShield className="icon-pop h-12 w-12 text-mid" />
-            <p className="mt-4 font-medium text-forest">Independent</p>
+            <p className="label-mono text-brass">C / Status</p>
+            <IconShield className="icon-pop mt-3 h-[4.5rem] w-[4.5rem] text-forest" />
+            <p className="mt-4 font-semibold text-forest">Independent</p>
             <ul className="mt-2 space-y-1.5 text-sm text-char/60">
               {whatWeAreNot.map((l) => (
                 <li key={l}>{l}</li>
@@ -358,18 +415,34 @@ export function Facts() {
 
 export function ClosingCTA() {
   return (
-    <section className="relative isolate overflow-hidden py-20 sm:py-28">
-      <div className="glow left-1/2 top-1/2 h-[360px] w-[560px] -translate-x-1/2 -translate-y-1/2 bg-pale" />
-      <Container className="text-center">
-        <Headline line1="Not sure what's next?" line2="Talk it through. Free." />
-        <div className="mt-8 flex justify-center">
-          <Link href={bookHref} className="btn btn-brass px-8">
-            Book a free call
-          </Link>
+    <section className="relative isolate overflow-hidden bg-forest py-20 text-cream sm:py-28">
+      {/* Poster block: registration marks in the corners, giant type, a barcode. */}
+      <span className="crosshair left-5 top-5 text-cream/50" aria-hidden="true" />
+      <span className="crosshair right-5 top-5 text-cream/50" aria-hidden="true" />
+      <span className="crosshair bottom-5 left-5 text-cream/50" aria-hidden="true" />
+      <span className="crosshair bottom-5 right-5 text-cream/50" aria-hidden="true" />
+      <Container>
+        <div className="flex items-start justify-between gap-6">
+          <p className="label-mono text-cream/60">Next step &mdash; Free call</p>
+          <p className="label-mono hidden text-cream/40 sm:block">Sage / Edu / 001</p>
         </div>
-        <p className="mt-4 text-sm text-char/55">
-          Or call <a href={site.phoneHref} className="font-medium text-forest hover:underline">{site.phone}</a>
-        </p>
+        <h2 className="mt-8 max-w-[14ch] text-[clamp(3rem,8vw,7rem)] font-bold leading-[0.88] tracking-[-0.055em]">
+          Not sure what&rsquo;s next? <span className="text-brass">Talk it through.</span>
+        </h2>
+        <div className="mt-10 flex flex-col gap-6 border-t-[1.5px] border-cream/25 pt-8 sm:flex-row sm:items-end sm:justify-between">
+          <div className="flex flex-wrap items-center gap-5">
+            <Link href={bookHref} className="btn btn-brass border-cream px-8">
+              Book a free call <span aria-hidden="true" className="arrow">→</span>
+            </Link>
+            <p className="text-sm text-cream/70">
+              Or call{" "}
+              <a href={site.phoneHref} className="link-slide font-semibold text-cream">
+                {site.phone}
+              </a>
+            </p>
+          </div>
+          <Barcode className="h-14 w-auto text-cream/70" />
+        </div>
       </Container>
     </section>
   );

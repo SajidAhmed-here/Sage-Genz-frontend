@@ -11,7 +11,7 @@ export function Footer() {
     <footer className="mt-auto bg-deep text-white">
       <div className="mx-auto max-w-[1200px] px-5 pt-16 pb-8 sm:px-8">
         <div className="grid gap-12 pb-12 md:grid-cols-2 lg:grid-cols-12">
-          <div className="lg:col-span-4">
+          <div className="lg:col-span-3">
             <Logo variant="light" size="md" />
             <p className="mt-6 max-w-[34ch] text-white/75">{site.oneLiner}</p>
             <Link href={bookHref} className="btn btn-brass mt-6">
@@ -20,7 +20,7 @@ export function Footer() {
           </div>
 
           <div className="lg:col-span-2">
-            <h2 className="text-sm font-semibold uppercase tracking-[0.12em] text-white/60">Explore</h2>
+            <h2 className="label-mono text-brass">01 / Explore</h2>
             <ul className="mt-4 space-y-2.5">
               {navItems.map((item) => (
                 <li key={item.href}>
@@ -33,7 +33,7 @@ export function Footer() {
           </div>
 
           <div className="lg:col-span-3">
-            <h2 className="text-sm font-semibold uppercase tracking-[0.12em] text-white/60">Cities</h2>
+            <h2 className="label-mono text-brass">02 / Cities</h2>
             <ul className="mt-4 grid grid-cols-2 gap-x-6 gap-y-2.5">
               {cities.map((c) => (
                 <li key={c} className="text-white/85">
@@ -43,8 +43,8 @@ export function Footer() {
             </ul>
           </div>
 
-          <div className="lg:col-span-3">
-            <h2 className="text-sm font-semibold uppercase tracking-[0.12em] text-white/60">Contact</h2>
+          <div className="lg:col-span-4">
+            <h2 className="label-mono text-brass">03 / Contact</h2>
             <ul className="mt-4 space-y-3">
               <li>
                 <a href={site.phoneHref} className="group flex items-center gap-3 text-white/90 hover:text-white">
@@ -53,7 +53,8 @@ export function Footer() {
                 </a>
               </li>
               <li>
-                <a href={`mailto:${site.email}`} className="group flex items-center gap-3 break-all text-white/90 hover:text-white">
+                {/* Kept on one line: an email address should never break mid-word. */}
+                <a href={`mailto:${site.email}`} className="group flex items-center gap-3 whitespace-nowrap text-white/90 hover:text-white">
                   <IconMail className="icon-pop h-5 w-5 shrink-0 text-brass" />
                   <span className="link-slide">{site.email}</span>
                 </a>
@@ -63,10 +64,16 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="flex flex-col gap-4 border-t border-white/15 pt-8 text-sm text-white/60 md:flex-row md:items-start md:justify-between">
+        <div className="flex flex-col gap-4 border-t-[1.5px] border-white/25 pt-8 text-sm text-white/60 md:flex-row md:items-start md:justify-between">
           <p className="max-w-[72ch]">{site.disclaimer}</p>
-          <p className="shrink-0">© {year} Sage Education Consultancy</p>
+          <p className="label-mono shrink-0">© {year} Sage Education Consultancy</p>
         </div>
+      </div>
+      {/* Giant wordmark, cropped by the bottom edge like a poster. */}
+      <div aria-hidden="true" className="overflow-hidden">
+        <p className="-mb-[0.22em] select-none px-3 text-center text-[clamp(6rem,27vw,24rem)] font-bold leading-[0.8] tracking-[-0.07em] text-white/[0.07]">
+          Sage.
+        </p>
       </div>
     </footer>
   );

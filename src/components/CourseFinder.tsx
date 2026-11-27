@@ -70,6 +70,16 @@ export function CourseFinder() {
           </p>
         </div>
 
+        {/* Ruler scale with spec labels, as on a data sheet. */}
+        <div className="mt-8" aria-hidden="true">
+          <div className="ruler" />
+          <div className="label-mono mt-2 flex justify-between text-char/45">
+            <span>0</span>
+            <span>Fig. 03 / Course index</span>
+            <span>{courses.length}</span>
+          </div>
+        </div>
+
         {/* Filters */}
         <div className="glass mt-10 rounded-3xl p-4 sm:p-5">
           <div className="grid gap-3 md:grid-cols-[1.4fr_1fr_1fr]">
