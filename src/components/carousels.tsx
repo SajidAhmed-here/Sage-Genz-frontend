@@ -4,8 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
 import { Container } from "./ui";
-import { Headline, Kicker } from "./sections";
+import { FloatingBars, Headline, Kicker } from "./sections";
 import { myths, profiles } from "@/lib/site";
+import { bookHref } from "@/lib/nav";
 
 import imgCollege from "@/assets/photos/people/college-leavers.jpg";
 import imgCareer from "@/assets/photos/people/career-changers.jpg";
@@ -27,114 +28,180 @@ const photos: Record<(typeof profiles)[number]["slug"], [StaticImageData, string
   returning: [imgReturning, "An older woman on the phone at her laptop, surrounded by flowers", "40% 40%"],
 };
 
-const PEOPLE_MS = 3800;
+const PEOPLE_MS = 6000;
+
+/* Shared look for every card in the set. Fixed height (not an aspect ratio)
+   so a set of three still fits one screen on a laptop. */
+const cardFrame =
+  "group relative flex h-[clamp(22rem,52svh,30rem)] flex-col justify-end overflow-hidden rounded-md border-[1.5px] border-forest transition-[transform,box-shadow] duration-300 hover:-translate-x-1 hover:-translate-y-1 hover:shadow-[7px_7px_0_var(--brass)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brass";
+
+/** Cards per set: three on large screens, two on tablets, one on phones. */
+function usePerSet() {
+  const [per, setPer] = useState(3);
+  useEffect(() => {
+    const lg = window.matchMedia("(min-width: 1024px)");
+    const md = window.matchMedia("(min-width: 768px)");
+    const update = () => setPer(lg.matches ? 3 : md.matches ? 2 : 1);
+    update();
+    lg.addEventListener("change", update);
+    md.addEventListener("change", update);
+    return () => {
+      lg.removeEventListener("change", update);
+      md.removeEventListener("change", update);
+    };
+  }, []);
+  return per;
+}
 
 export function PeopleCarousel() {
-  const track = useRef<HTMLUListElement>(null);
-  const [userPaused, setUserPaused] = useState(false);
-  // Hover, keyboard focus or a swipe hold the carousel still; refs, so they
-  // don't re-render or restart the timer.
-  const hovering = useRef(false);
-  const holdUntil = useRef(0);
-  const hold = () => (holdUntil.current = Date.now() + 8000);
+  const per = usePerSet();
+  const total = profiles.length + 1; // five people, plus the "not sure" card
+  const sets = Math.ceil(total / per);
+  const [set, setSet] = useState(0);
+  const [hover, setHover] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const [onScreen, setOnScreen] = useState(false);
+  const root = useRef<HTMLElement>(null);
+  const touchX = useRef<number | null>(null);
 
-  // Moves on by itself: one card every few seconds, back to the start at the
-  // end. Skipped while off screen, and off entirely for reduced motion.
+  const current = Math.min(set, sets - 1);
+  const go = (n: number) => setSet(((n % sets) + sets) % sets);
+  // The timer (the brass bar) only runs while the section is on screen and
+  // nobody is pointing at or tabbing through the cards.
+  const paused = hover || focused || !onScreen;
+
   useEffect(() => {
-    if (userPaused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const id = window.setInterval(() => {
-      const el = track.current;
-      if (!el || hovering.current || Date.now() < holdUntil.current) return;
-      if (el.contains(document.activeElement) && document.activeElement?.matches(":focus-visible")) return;
-      const r = el.getBoundingClientRect();
-      if (r.bottom < 0 || r.top > window.innerHeight) return;
-      const card = el.querySelector("li");
-      if (el.scrollLeft + el.clientWidth >= el.scrollWidth - 8) el.scrollTo({ left: 0, behavior: "smooth" });
-      else el.scrollBy({ left: (card?.clientWidth ?? 320) + 20, behavior: "smooth" });
-    }, PEOPLE_MS);
-    return () => window.clearInterval(id);
-  }, [userPaused]);
+    const el = root.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setOnScreen(e.isIntersecting), { threshold: 0.35 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  const pad = (n: number) => String(n).padStart(2, "0");
+  const delay = (i: number) => ({ ["--d" as string]: `${(i % per) * 110}ms` });
 
   return (
-    <section aria-labelledby="people-heading" className="overflow-hidden py-20 sm:py-28">
+    <section ref={root} aria-labelledby="people-heading" className="py-12 sm:py-16">
       <Container>
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div>
             <Kicker>Who we help</Kicker>
             <Headline id="people-heading" line1="Everyone starts" line2="somewhere different." className="mt-3" />
           </div>
-          {/* No arrows: the cards move on their own. A pause control stays,
-              because anything that moves by itself must be stoppable (WCAG 2.2.2). */}
-          <button
-            type="button"
-            onClick={() => setUserPaused((p) => !p)}
-            aria-pressed={userPaused}
-            className="label-mono inline-flex items-center gap-2 self-start rounded-sm border-[1.5px] border-forest px-3 py-2 text-forest transition-colors hover:bg-forest hover:text-white motion-reduce:hidden md:self-auto"
-          >
-            <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth={2.2} aria-hidden="true">
-              {userPaused ? <path d="M8 5v14l11-7z" fill="currentColor" stroke="none" /> : <path d="M9 6v12M15 6v12" />}
-            </svg>
-            {userPaused ? "Play" : "Pause"}
-          </button>
-        </div>
-      </Container>
 
-      <ul
-        ref={track}
-        onMouseEnter={() => (hovering.current = true)}
-        onMouseLeave={() => (hovering.current = false)}
-        onTouchStart={hold}
-        onWheel={hold}
-        className="mt-12 flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth px-5 pb-4 pr-6 pt-1 [scrollbar-width:none] sm:px-8 xl:px-[max(2rem,calc((100vw-1200px)/2+2rem))] [&::-webkit-scrollbar]:hidden"
-        aria-label="People we help"
-      >
-        {profiles.map((p) => {
-          const [src, alt, focus] = photos[p.slug];
-          return (
-            <li key={p.slug} className="w-[78vw] max-w-[340px] shrink-0 snap-start">
-              {/* The whole card opens this person's section on the Who we help page. */}
-              <Link
-                href={`/who-we-help#${p.slug}`}
-                className="group relative block aspect-[3/4] overflow-hidden rounded-md border-[1.5px] border-forest transition-[transform,box-shadow] duration-300 hover:-translate-x-1 hover:-translate-y-1 hover:shadow-[7px_7px_0_var(--brass)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brass"
-              >
-                <Image
-                  src={src}
-                  alt={alt}
-                  fill
-                  placeholder="blur"
-                  quality={85}
-                  /* A 16:9 or 3:2 photo cropped to a 3:4 card renders about 1.8x
-                     wider than the card itself, so ask for that width. */
-                  sizes="(max-width: 640px) 150vw, 640px"
-                  className="photo-pop object-cover transition-transform duration-700 group-hover:scale-105"
-                  style={{ objectPosition: focus }}
-                />
-                <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-forest/85 via-forest/20 to-transparent" />
-                <span
-                  aria-hidden="true"
-                  className="absolute right-4 top-4 inline-flex h-10 w-10 items-center justify-center rounded-sm border-2 border-forest bg-cream text-lg text-forest transition-[background-color,color,transform] duration-300 group-hover:rotate-[-45deg] group-hover:bg-brass"
+          {/* Set counter and timer bars. The bar fills while a set is shown;
+              each bar is also a button that jumps straight to that set. */}
+          <div className="flex items-center gap-4 md:pb-3">
+            <p className="label-mono tabular-nums text-char/55" aria-hidden="true">
+              <span className="text-forest">{pad(current + 1)}</span> / {pad(sets)}
+            </p>
+            <div className="flex gap-1.5">
+              {Array.from({ length: sets }, (_, k) => (
+                <button
+                  key={k}
+                  type="button"
+                  onClick={() => go(k)}
+                  aria-label={`Show set ${k + 1} of ${sets}`}
+                  aria-current={k === current}
+                  className="group/bar py-3"
                 >
-                  →
+                  <span className="relative block h-[3px] w-10 overflow-hidden bg-forest/15 transition-colors group-hover/bar:bg-forest/35 sm:w-14">
+                    {k < current && <span className="absolute inset-0 bg-forest" />}
+                    {k === current && (
+                      <span
+                        key={`run-${current}-${per}`}
+                        className="slide-progress absolute inset-0 bg-brass"
+                        style={{ ["--slide-ms" as string]: `${PEOPLE_MS}ms` }}
+                        data-run="true"
+                        data-paused={paused}
+                        onAnimationEnd={() => go(current + 1)}
+                      />
+                    )}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <ul
+          aria-label="People we help"
+          onMouseEnter={() => setHover(true)}
+          onMouseLeave={() => setHover(false)}
+          onFocus={(e) => e.target.matches(":focus-visible") && setFocused(true)}
+          onBlur={(e) => !e.currentTarget.contains(e.relatedTarget as Node | null) && setFocused(false)}
+          onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
+          onTouchEnd={(e) => {
+            if (touchX.current === null) return;
+            const dx = e.changedTouches[0].clientX - touchX.current;
+            if (Math.abs(dx) > 50) go(current + (dx < 0 ? 1 : -1));
+            touchX.current = null;
+          }}
+          className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3"
+        >
+          {profiles.map((p, i) => {
+            const [src, alt, focus] = photos[p.slug];
+            return (
+              <li key={p.slug} hidden={Math.floor(i / per) !== current} className="people-in" style={delay(i)}>
+                {/* The whole card opens this person's section on the Who we help page. */}
+                <Link href={`/who-we-help#${p.slug}`} className={cardFrame}>
+                  <Image
+                    src={src}
+                    alt={alt}
+                    fill
+                    placeholder="blur"
+                    quality={85}
+                    /* Landscape photos cropped to a near-square card render wider
+                       than the card itself, so ask for the extra width. */
+                    sizes="(max-width: 767px) 150vw, 720px"
+                    className="photo-pop object-cover transition-transform duration-700 group-hover:scale-105"
+                    style={{ objectPosition: focus }}
+                  />
+                  <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-forest/90 via-forest/25 to-transparent" />
+                  <div className="relative p-6 text-white">
+                    <p className="label-mono text-white/75">{p.detail}</p>
+                    <h3 className="mt-1 text-3xl font-bold leading-none tracking-[-0.04em]">{p.who}</h3>
+                    <p className="mt-2 font-serif text-[15px] italic text-white/85">&ldquo;{p.quote}&rdquo;</p>
+                    <p className="glass mt-4 rounded-sm px-4 py-2 text-sm font-medium text-forest shadow-[4px_4px_0_var(--brass)]">
+                      {p.weSay}
+                    </p>
+                    <p className="label-mono mt-4 flex items-center gap-2 text-white/80">
+                      <span className="link-slide">How we help</span>
+                      <span aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-1">
+                        →
+                      </span>
+                    </p>
+                  </div>
+                </Link>
+              </li>
+            );
+          })}
+
+          {/* Last card, for anyone who doesn't see themselves above. It also
+              makes six, so the sets divide evenly (3 + 3, or 2 + 2 + 2). */}
+          <li hidden={Math.floor(profiles.length / per) !== current} className="people-in" style={delay(profiles.length)}>
+            <Link href={bookHref} className={`${cardFrame} bg-forest`}>
+              <FloatingBars className="right-7 top-7 h-24 w-[3.8rem]" />
+              <div className="relative p-6 text-white">
+                <p className="label-mono text-brass">Somewhere else?</p>
+                <h3 className="mt-2 text-[2.6rem] font-bold leading-[0.95] tracking-[-0.045em]">
+                  Not sure where <span className="text-brass">you fit?</span>
+                </h3>
+                <p className="mt-4 max-w-[32ch] text-[15px] leading-relaxed text-white/80">
+                  Tell us where you are now. We&rsquo;ll talk you through the routes that make sense, on a free call.
+                </p>
+                <span className="btn btn-brass mt-6 w-full">
+                  Book a free call
+                  <span aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-1">
+                    →
+                  </span>
                 </span>
-                <div className="absolute inset-x-0 bottom-0 p-6 text-white">
-                  <p className="label-mono text-white/75">{p.detail}</p>
-                  <h3 className="mt-1 text-3xl font-bold leading-none tracking-[-0.04em]">{p.who}</h3>
-                  <p className="mt-2 font-serif text-[15px] italic text-white/85">&ldquo;{p.quote}&rdquo;</p>
-                  <p className="glass mt-4 rounded-sm px-4 py-2 text-sm font-medium text-forest shadow-[4px_4px_0_var(--brass)]">
-                    {p.weSay}
-                  </p>
-                  <p className="label-mono mt-4 flex items-center gap-2 text-white/80">
-                    <span className="link-slide">How we help</span>
-                    <span aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-1">
-                      →
-                    </span>
-                  </p>
-                </div>
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
+              </div>
+            </Link>
+          </li>
+        </ul>
+      </Container>
     </section>
   );
 }
