@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
 import { Container } from "./ui";
@@ -12,22 +12,6 @@ import imgCareer from "@/assets/photos/people/career-changers.jpg";
 import imgLondon from "@/assets/photos/people/new-to-uk.jpg";
 import imgFamily from "@/assets/photos/people/parents-carers.jpg";
 import imgReturning from "@/assets/photos/people/returning.jpg";
-
-function Arrow({ dir, onClick, label }: { dir: "prev" | "next"; onClick: () => void; label: string }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-label={label}
-      title={label}
-      className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-sm border-2 border-forest bg-white text-forest transition-[background-color,color,transform,box-shadow] duration-200 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-forest hover:text-white hover:shadow-[3px_3px_0_var(--brass)]"
-    >
-      <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d={dir === "prev" ? "M15 6l-6 6 6 6" : "M9 6l6 6-6 6"} />
-      </svg>
-    </button>
-  );
-}
 
 /* ------------------------------------------------------------------ */
 /* Who we help: horizontal photo carousel (scroll-snap)                 */
@@ -43,14 +27,33 @@ const photos: Record<(typeof profiles)[number]["slug"], [StaticImageData, string
   returning: [imgReturning, "An older woman on the phone at her laptop, surrounded by flowers", "40% 40%"],
 };
 
+const PEOPLE_MS = 3800;
+
 export function PeopleCarousel() {
   const track = useRef<HTMLUListElement>(null);
-  const scroll = (dir: 1 | -1) => {
-    const el = track.current;
-    if (!el) return;
-    const card = el.querySelector("li");
-    el.scrollBy({ left: dir * ((card?.clientWidth ?? 320) + 20), behavior: "smooth" });
-  };
+  const [userPaused, setUserPaused] = useState(false);
+  // Hover, keyboard focus or a swipe hold the carousel still; refs, so they
+  // don't re-render or restart the timer.
+  const hovering = useRef(false);
+  const holdUntil = useRef(0);
+  const hold = () => (holdUntil.current = Date.now() + 8000);
+
+  // Moves on by itself: one card every few seconds, back to the start at the
+  // end. Skipped while off screen, and off entirely for reduced motion.
+  useEffect(() => {
+    if (userPaused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const id = window.setInterval(() => {
+      const el = track.current;
+      if (!el || hovering.current || Date.now() < holdUntil.current) return;
+      if (el.contains(document.activeElement) && document.activeElement?.matches(":focus-visible")) return;
+      const r = el.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > window.innerHeight) return;
+      const card = el.querySelector("li");
+      if (el.scrollLeft + el.clientWidth >= el.scrollWidth - 8) el.scrollTo({ left: 0, behavior: "smooth" });
+      else el.scrollBy({ left: (card?.clientWidth ?? 320) + 20, behavior: "smooth" });
+    }, PEOPLE_MS);
+    return () => window.clearInterval(id);
+  }, [userPaused]);
 
   return (
     <section aria-labelledby="people-heading" className="overflow-hidden py-20 sm:py-28">
@@ -60,15 +63,28 @@ export function PeopleCarousel() {
             <Kicker>Who we help</Kicker>
             <Headline id="people-heading" line1="Everyone starts" line2="somewhere different." className="mt-3" />
           </div>
-          <div className="flex gap-2">
-            <Arrow dir="prev" label="Previous" onClick={() => scroll(-1)} />
-            <Arrow dir="next" label="Next" onClick={() => scroll(1)} />
-          </div>
+          {/* No arrows: the cards move on their own. A pause control stays,
+              because anything that moves by itself must be stoppable (WCAG 2.2.2). */}
+          <button
+            type="button"
+            onClick={() => setUserPaused((p) => !p)}
+            aria-pressed={userPaused}
+            className="label-mono inline-flex items-center gap-2 self-start rounded-sm border-[1.5px] border-forest px-3 py-2 text-forest transition-colors hover:bg-forest hover:text-white motion-reduce:hidden md:self-auto"
+          >
+            <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth={2.2} aria-hidden="true">
+              {userPaused ? <path d="M8 5v14l11-7z" fill="currentColor" stroke="none" /> : <path d="M9 6v12M15 6v12" />}
+            </svg>
+            {userPaused ? "Play" : "Pause"}
+          </button>
         </div>
       </Container>
 
       <ul
         ref={track}
+        onMouseEnter={() => (hovering.current = true)}
+        onMouseLeave={() => (hovering.current = false)}
+        onTouchStart={hold}
+        onWheel={hold}
         className="mt-12 flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth px-5 pb-4 pr-6 pt-1 [scrollbar-width:none] sm:px-8 xl:px-[max(2rem,calc((100vw-1200px)/2+2rem))] [&::-webkit-scrollbar]:hidden"
         aria-label="People we help"
       >

@@ -207,24 +207,29 @@ export function Split() {
   return (
     <section aria-labelledby="split-heading" className="py-20 sm:py-24">
       <Container className="grid items-center gap-14 lg:grid-cols-2">
+        {/* One column, one width: the heading (sized in container units so its
+            longer line fills the column), the paragraph and the two buttons all
+            share the same left and right edges. */}
         <div>
           <Kicker>Honest guidance</Kicker>
-          <Headline
-            id="split-heading"
-            line1="Clear options for"
-            line2="every starting point."
-            size="md"
-            className="mt-3"
-          />
-          <p className="mt-6 max-w-[46ch] text-lg text-char/75">
+          <div className="@container mt-3">
+            <Headline
+              id="split-heading"
+              line1="Clear options for"
+              line2="every starting point."
+              size="fit"
+              className="whitespace-nowrap text-[length:10.7cqi]"
+            />
+          </div>
+          <p className="mt-6 text-lg text-char/75">
             College leavers, career changers, people new to the UK, and the parents and carers supporting them. Tell us
             where you are, and we&rsquo;ll show you the routes that fit.
           </p>
-          <div className="mt-8 flex flex-wrap items-center gap-4">
-            <Link href={bookHref} className="btn btn-deep">
+          <div className="mt-8 grid grid-cols-2 gap-3 sm:gap-4">
+            <Link href={bookHref} className="btn btn-deep w-full justify-center px-4">
               Book a free call
             </Link>
-            <Link href="/who-we-help" className="btn btn-pill-outline">
+            <Link href="/who-we-help" className="btn btn-pill-outline w-full justify-center px-4">
               Who we help
             </Link>
           </div>
